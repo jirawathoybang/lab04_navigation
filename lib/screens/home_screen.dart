@@ -4,7 +4,7 @@ import '../models/task.dart';
 
 import 'add_screen.dart';
 
-// TODO(Step 7): Add `import 'detail_screen.dart';`
+import 'detail_screen.dart';
 
 /// S1: the start screen and the hub of the navigation map.
 /// (This is what the `stful` snippet generates for the name HomeScreen.)
@@ -26,10 +26,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted || task == null) return;
     setState(() => _tasks.add(task));
   }
-  // TODO(Step 7): Add `Future<void> _openDetail(Task t) async { ... }` that
-  //   awaits Navigator.push(context, MaterialPageRoute<bool>(
-  //   builder: (_) => DetailScreen(task: t))), returns if `!mounted` or
-  //   `done != true`, otherwise setState(() => t.done = true).
+  Future<void> _openDetail(Task t) async {
+    final done = await Navigator.push(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => DetailScreen(task: t)),
+    );
+    if (!mounted || done != true) return;
+    setState(() => t.done = true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Lab L4 · 67125740')),
       body: ListView(
-        children: [for (final t in _tasks) ListTile(title: Text(t.title))],
+        children: [          for (final t in _tasks)
+            ListTile(
+              title: Text(t.title),
+              subtitle: Text(t.status),
+              onTap: () => _openDetail(t),
+            ),],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _openAdd,
